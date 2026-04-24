@@ -1,0 +1,38 @@
+# SEO Audit — Executive Summary
+
+**Audit ID:** `{{ report.audit_id }}`
+**Sitemap:** {{ report.sitemap_url }}
+**Pages scanned:** {{ report.pages_scanned }}
+
+## Findings by severity
+
+| Severity | Count |
+|----------|------:|
+| Critical | {{ report.summary_counts.get("critical", 0) }} |
+| High     | {{ report.summary_counts.get("high", 0) }} |
+| Medium   | {{ report.summary_counts.get("medium", 0) }} |
+| Low      | {{ report.summary_counts.get("low", 0) }} |
+| **Total**| **{{ report.summary_counts.get("total", 0) }}** |
+
+{% for sev in ["critical", "high", "medium", "low"] %}
+{% set bucket = grouped.get(sev, []) %}
+{% if bucket %}
+## {{ sev | capitalize }} ({{ bucket | length }})
+
+{% for f in bucket[:top_n] %}
+- **[{{ f.category }}]** {{ f.url }} — {{ f.message }}
+{% endfor %}
+{% if bucket | length > top_n %}
+_…and {{ bucket | length - top_n }} more — see `report.json`._
+{% endif %}
+
+{% endif %}
+{% endfor %}
+
+{% if report.clusters %}
+## Near-duplicate clusters ({{ report.clusters | length }})
+
+{% for c in report.clusters[:top_n] %}
+- Cluster #{{ c.cluster_id }} — {{ c.members | length }} pages. Canonical candidate: {{ c.canonical_candidate }}
+{% endfor %}
+{% endif %}
